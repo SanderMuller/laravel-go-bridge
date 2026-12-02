@@ -9,6 +9,8 @@ Queue jobs from a Laravel PHP app for a [Laravel Go](https://laravel.com/go) wor
 
 Laravel Go's queue workers don't run PHP's jobs. A PHP job holds a `serialize()`d object, and Laravel Go reads its own JSON payload. This package writes that payload, so a PHP app can hand one piece of work to Go and keep everything else in PHP.
 
+To run the work on a [Laravel Rust](https://laravel.com/rust) worker instead, use [laravel-rust-bridge](https://github.com/SanderMuller/laravel-rust-bridge). It has the same API and the same callback flow.
+
 ```php
 use SanderMuller\LaravelGoBridge\Facades\GoBridge;
 
