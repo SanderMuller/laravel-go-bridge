@@ -11,8 +11,6 @@ Laravel Go's queue workers don't run PHP's jobs. A PHP job holds a `serialize()`
 
 To run the work on a [Laravel Rust](https://laravel.com/rust) worker instead, use [laravel-rust-bridge](https://github.com/SanderMuller/laravel-rust-bridge). It has the same API and the same callback flow.
 
-Why not send plain JSON with `pushRaw()` to a worker you write yourself? A simple worker that pops jobs off a Redis list with `BLPOP` loses a job when it crashes mid-run, has no retries and no failed jobs, and can read only one job type per queue. The bridge writes Laravel Go's own payload, so the Laravel Go worker reserves each job, retries it, records it when it fails, and finds the job type by name. The package also handles the callbacks back to PHP.
-
 ```php
 use SanderMuller\LaravelGoBridge\Facades\GoBridge;
 
@@ -32,6 +30,8 @@ func (j ExportStatistics) Handle(ctx context.Context) error {
 	return nil
 }
 ```
+
+Why not send plain JSON with `pushRaw()` to a worker you write yourself? A simple worker that pops jobs off a Redis list with `BLPOP` loses a job when it crashes mid-run, has no retries and no failed jobs, and can read only one job type per queue. The bridge writes Laravel Go's own payload, so the Laravel Go worker reserves each job, retries it, records it when it fails, and finds the job type by name. The package also handles the callbacks back to PHP.
 
 > [!WARNING]
 > Laravel Go is in beta, and its payload format is internal to the framework. This package writes payload version 1, which `go.laravel.com` v0.1.x reads. Keep the exact version in `go.mod` (`go.laravel.com v0.1.0`) and upgrade both sides together. If the format changes, the worker fails the job with "queued in payload format 1, which this application can't read" instead of misreading it.
